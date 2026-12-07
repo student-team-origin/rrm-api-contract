@@ -99,6 +99,16 @@ paths:
         '204': { description: Codul a fost trimis pe e-mail }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /auth/sso/start:
+    get:
+      operationId: getAuthSsoStart
+      tags: [Autentificare]
+      summary: Pornește autentificarea OIDC în browser
+      security: []
+      responses:
+        '302':
+          description: Redirecționare către providerul OIDC
+
   /auth/sso/callback:
     get:
       operationId: getAuthSsoCallback
@@ -106,14 +116,34 @@ paths:
       summary: Callback SSO universitar (OAuth2 / OpenID Connect)
       security: []
       parameters:
-        - { name: code, in: query, required: true, schema: { type: string } }
-        - { name: state, in: query, required: true, schema: { type: string } }
+        - { name: code, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string } }
+        - { name: error, in: query, schema: { type: string } }
+      responses:
+        '303':
+          description: Redirecționare la /login cu ssoCode de unică folosință sau ssoError
+          headers:
+            Location:
+              schema: { type: string }
+
+  /auth/sso/exchange:
+    post:
+      operationId: postAuthSsoExchange
+      tags: [Autentificare]
+      summary: Consumă codul SSO în sesiunea de browser care l-a inițiat
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SsoExchangeRequest' }
       responses:
         '200':
-          description: Utilizator autentificat prin SSO (domeniu @usv.ro validat)
+          description: Token ResLab sau provocare 2FA locală
           content:
             application/json:
               schema: { $ref: '#/components/schemas/LoginResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /auth/logout:
@@ -1080,6 +1110,12 @@ components:
         twoFactorRequired: { type: boolean, example: true }
         challengeId: { type: string, example: 'ch_8f2a91', description: Prezent când twoFactorRequired = true }
         tokens: { $ref: '#/components/schemas/AuthTokens' }
+    SsoExchangeRequest:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, format: uuid }
+
     TwoFactorVerifyRequest:
       type: object
       required: [challengeId, cod]
