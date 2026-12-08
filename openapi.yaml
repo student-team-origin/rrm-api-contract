@@ -59,6 +59,15 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/LoginResponse' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '429':
+          description: >
+            Prea multe încercări (`PREA_MULTE_INCERCARI`). După 5 parole greșite la rând pe același
+            e-mail, contul se blochează 15 minute, chiar și pentru parola corectă. De pe același IP
+            sunt permise cel mult 20 de încercări pe minut. Mesajul spune după cât timp se poate
+            încerca din nou.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /auth/2fa/verify:
     post:
