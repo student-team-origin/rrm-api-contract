@@ -983,6 +983,11 @@ paths:
       operationId: getReportsUsage
       tags: [Rapoarte]
       summary: Statistici de utilizare (dashboard rapoarte)
+      description: >
+        Se iau în calcul rezervările aprobate, active, finalizate sau anulate automat care încep
+        între `from` și `to` (inclusiv, zile în Europe/Bucharest, cel mult un an). Administratorul
+        vede tot; coordonatorul doar cu `grantId` al grantului lui, responsabilul doar cu
+        `laboratorId` al laboratorului lui, iar orice utilizator doar cu `utilizatorId` propriu.
       parameters:
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
@@ -995,6 +1000,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RaportUtilizare' }
+        '400':
+          description: >
+            Lipsește `from` sau `to` (`CERERE_INVALIDA`), `to` este înainte de `from` sau perioada
+            depășește un an (`INTERVAL_INVALID`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
   /reports/export:
@@ -1352,16 +1364,20 @@ components:
     RaportUtilizare:
       type: object
       properties:
-        oreRezervate: { type: number, example: 312 }
-        rataUtilizare: { type: number, format: float, example: 0.68 }
+        oreRezervate: { type: number, example: 312, description: Suma orelor solicitate }
+        rataUtilizare:
+          type: number
+          format: float
+          example: 0.68
+          description: Orele cu check-in (Activă, Finalizată) împărțite la orele rezervate, între 0 și 1
         numarRezervari: { type: integer, example: 147 }
-        neprezentari: { type: integer, example: 9 }
+        neprezentari: { type: integer, example: 9, description: Rezervările anulate automat (fără check-in) }
         orePeSaptamana:
           type: array
           items:
             type: object
             properties:
-              saptamana: { type: string, example: '2026-W44' }
+              saptamana: { type: string, example: '2026-W44', description: Săptămâna ISO }
               ore: { type: number, example: 26 }
         distributieLaboratoare:
           type: array
@@ -1369,9 +1385,10 @@ components:
             type: object
             properties:
               laborator: { type: string, example: 'Robotică' }
-              procent: { type: number, example: 32 }
+              procent: { type: number, example: 32, description: 'Procent din oreRezervate, cu o zecimală' }
         topResurse:
           type: array
+          description: Primele 5 resurse după ore
           items:
             type: object
             properties:
