@@ -479,7 +479,13 @@ paths:
         - { name: categorieId, in: query, schema: { type: integer } }
         - { name: laboratorId, in: query, schema: { type: integer } }
         - { name: stare, in: query, schema: { $ref: '#/components/schemas/StareResursa' } }
-        - { name: disponibilLa, in: query, description: Doar resursele libere la data indicată, schema: { type: string, format: date } }
+        - name: disponibilLa
+          in: query
+          description: >-
+            Doar resursele active fără rezervări care blochează vreun interval al zilei în
+            Europe/Bucharest. Sfârșitul intervalului ocupat include timpul de pregătire.
+            Se combină cu celelalte filtre înainte de paginare.
+          schema: { type: string, format: date, example: '2026-11-25' }
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Size'
       responses:
@@ -495,6 +501,7 @@ paths:
                       items:
                         type: array
                         items: { $ref: '#/components/schemas/Resursa' }
+        '400': { $ref: '#/components/responses/BadRequest' }
     post:
       operationId: postResources
       tags: [Resurse]
