@@ -211,6 +211,11 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '503':
+          description: Trimiterea invitațiilor pe e-mail nu este configurată
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /users/{userId}:
     parameters:
@@ -243,8 +248,10 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Utilizator' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /users/{userId}/roles:
     parameters:
@@ -271,6 +278,8 @@ paths:
                 items: { $ref: '#/components/schemas/UtilizatorRol' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   # ───────────────────────── Granturi ─────────────────────────
   /grants:
