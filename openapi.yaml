@@ -173,7 +173,11 @@ paths:
     get:
       operationId: getUsers
       tags: [Utilizatori]
-      summary: Lista utilizatorilor (Administrator Sistem)
+      summary: Lista utilizatorilor (Administrator Sistem, Coordonator Grant)
+      description: >
+        Administratorul de sistem vede toți utilizatorii, cu rolurile lor. Coordonatorul de grant
+        poate căuta utilizatorii activi, ca să-i adauge ca membri ai grantului: primește doar `id`,
+        `nume` și `email` (fără `activ`, `doiFactoriActiv` și `roluri`). Ceilalți primesc 403.
       parameters:
         - { name: rol, in: query, schema: { $ref: '#/components/schemas/Rol' } }
         - { name: q, in: query, description: Căutare după nume sau e-mail, schema: { type: string } }
@@ -1207,6 +1211,7 @@ components:
         id: { type: integer, example: 3 }
         cod: { type: string, example: 'PN-III-P4-2026' }
         coordonatorId: { type: integer, example: 7 }
+        coordonatorNume: { type: string, readOnly: true, example: 'Elena Marin', description: Numele Coordonatorului grantului }
         oreAlocate: { type: number, example: 120 }
         oreConsumate: { type: number, readOnly: true, example: 78, description: Calculat din rezervările grantului }
         oreRamase: { type: number, readOnly: true, example: 42 }
