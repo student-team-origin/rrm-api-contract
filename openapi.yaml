@@ -315,6 +315,8 @@ paths:
               schema: { $ref: '#/components/schemas/Grant' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /grants/{grantId}:
     parameters:
@@ -337,7 +339,7 @@ paths:
     patch:
       operationId: patchGrantsByGrantId
       tags: [Granturi]
-      summary: Actualizarea unui grant (ore alocate, perioadă)
+      summary: Actualizarea unui grant (coordonator, ore alocate, data de sfârșit)
       requestBody:
         required: true
         content:
@@ -349,7 +351,14 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Grant' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: Orele alocate ar fi sub consumul grantului (ORE_SUB_CONSUM)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /grants/{grantId}/members:
     parameters:
@@ -357,7 +366,7 @@ paths:
     get:
       operationId: getGrantsByGrantIdMembers
       tags: [Granturi]
-      summary: Membrii unui grant
+      summary: Membrii unui grant (Coordonator Grant / Administrator)
       responses:
         '200':
           description: Membri
@@ -366,6 +375,9 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/MembruGrant' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
     post:
       operationId: postGrantsByGrantIdMembers
       tags: [Granturi]
@@ -385,7 +397,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MembruGrant' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
   /grants/{grantId}/members/{userId}:
@@ -763,7 +777,8 @@ paths:
               schema: { $ref: '#/components/schemas/ConflictInterval' }
         '422':
           description: >
-            Sold de ore insuficient pe grant (`SOLD_INSUFICIENT`) sau resursă indisponibilă,
+            Interval în afara perioadei grantului în Europe/Bucharest (`GRANT_INACTIV`),
+            sold de ore insuficient pe grant (`SOLD_INSUFICIENT`) sau resursă indisponibilă,
             în mentenanță ori defectă (`RESURSA_INDISPONIBILA`)
           content:
             application/json:
