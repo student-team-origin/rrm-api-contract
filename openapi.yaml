@@ -572,6 +572,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Resursa' }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
@@ -582,6 +583,24 @@ paths:
         '204': { description: Resursă ștearsă }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+
+  /resources/{resourceId}/image:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      operationId: getResourceImage
+      tags: [Resurse]
+      summary: Imaginea unei resurse
+      responses:
+        '200':
+          description: Imaginea resursei
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /resources/{resourceId}/status:
     parameters:
@@ -1267,6 +1286,8 @@ components:
         reguliAcces: { type: string, example: 'Necesită instruire SSM' }
         categorie: { $ref: '#/components/schemas/CategorieResursa' }
         laboratorId: { type: integer, example: 2 }
+        imagineDisponibila: { type: boolean }
+        pictograma: { $ref: '#/components/schemas/PictogramaResursa' }
     ResursaCreate:
       type: object
       required: [denumire, categorieId, laboratorId]
@@ -1277,6 +1298,21 @@ components:
         laboratorId: { type: integer }
         timpPregatireMin: { type: integer, minimum: 0, default: 0 }
         reguliAcces: { type: string }
+        pictograma:
+          allOf:
+            - $ref: '#/components/schemas/PictogramaResursa'
+          description: Dacă lipsește la actualizare, pictograma se păstrează.
+        imagineBase64:
+          type: string
+          format: byte
+          maxLength: 2796204
+          description: >-
+            PNG sau JPEG de cel mult 2 MiB și 4096 × 4096 pixeli, codificat Base64.
+            Dacă lipsește, imaginea se păstrează. Șirul gol elimină imaginea.
+    PictogramaResursa:
+      type: string
+      enum: [Echipament, Robotica, Microscopie, Electronica, Imprimare3D, Calculator, Chimie, Unelte]
+      default: Echipament
     Atasament:
       type: object
       properties:
