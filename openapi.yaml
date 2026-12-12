@@ -69,6 +69,57 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /auth/forgot-password:
+    post:
+      tags: [Autentificare]
+      summary: Solicită un link de resetare a parolei
+      operationId: requestPasswordReset
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordResetRequest' }
+      responses:
+        '204':
+          description: Cerere acceptată
+        '400':
+          description: Date invalide sau token expirat ori deja folosit
+
+  /auth/reset-password:
+    post:
+      tags: [Autentificare]
+      summary: Resetează parola cu tokenul primit pe e-mail
+      operationId: resetPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordChangeRequest' }
+      responses:
+        '204':
+          description: Cerere acceptată
+        '400':
+          description: Date invalide sau token expirat ori deja folosit
+
+  /auth/initial-password:
+    post:
+      tags: [Autentificare]
+      summary: Înlocuiește parola temporară de la invitație
+      operationId: setInitialPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordChangeRequest' }
+      responses:
+        '204':
+          description: Cerere acceptată
+        '400':
+          description: Date invalide sau token expirat ori deja folosit
+
   /auth/2fa/verify:
     post:
       operationId: postAuth2faVerify
@@ -1197,6 +1248,19 @@ components:
         twoFactorRequired: { type: boolean, example: true }
         challengeId: { type: string, example: 'ch_8f2a91', description: Prezent când twoFactorRequired = true }
         tokens: { $ref: '#/components/schemas/AuthTokens' }
+        passwordChangeRequired: { type: boolean, description: Parola temporară trebuie schimbată înainte de autentificare }
+        passwordChangeToken: { type: string, description: Token unic pentru stabilirea parolei inițiale }
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+    PasswordChangeRequest:
+      type: object
+      required: [token, parola]
+      properties:
+        token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        parola: { type: string, minLength: 12, maxLength: 72, description: Maximum 72 de octeți în UTF-8 }
     SsoExchangeRequest:
       type: object
       required: [code]
