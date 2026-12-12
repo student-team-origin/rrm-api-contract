@@ -687,16 +687,20 @@ paths:
       summary: Atașamentele PDF ale unei resurse
       responses:
         '200':
-          description: Atașamente
+          description: Atașamente, în ordinea încărcării
           content:
             application/json:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Atasament' }
+        '404': { $ref: '#/components/responses/NotFound' }
     post:
       operationId: postResourcesByResourceIdAttachments
       tags: [Resurse]
       summary: Încărcarea unui fișier PDF (fișă tehnică, regulament)
+      description: >
+        Doar fișiere PDF (verificate după conținut, nu după extensie), de cel mult 10 MB. Pot
+        încărca administratorul și responsabilul laboratorului resursei.
       requestBody:
         required: true
         content:
@@ -712,8 +716,15 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Atasament' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '400':
+          description: >
+            Lipsește fișierul sau e gol (`FISIER_GOL`), nu este PDF (`FISIER_NU_ESTE_PDF`) ori
+            depășește 10 MB (`FISIER_PREA_MARE`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /attachments/{attachmentId}:
     parameters:
@@ -736,6 +747,7 @@ paths:
       responses:
         '204': { description: Atașament șters }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   # ───────────────────────── Rezervări ─────────────────────────
   /reservations:
